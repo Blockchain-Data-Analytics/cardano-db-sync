@@ -20,7 +20,7 @@ import Cardano.DbSync.Rollback
 import Cardano.DbSync.Types
 import Cardano.DbSync.Util
 import Cardano.Prelude hiding (atomically)
-import Cardano.Slotting.Slot (SlotNo (..), WithOrigin (..))
+import Cardano.Slotting.Slot (EpochNo (..), SlotNo (..), WithOrigin (..))
 import Control.Concurrent.Class.MonadSTM.Strict
 import Control.Monad.Extra (whenJust)
 import Ouroboros.Network.Block (BlockNo (..), Point (..))
@@ -90,8 +90,10 @@ runDbThread syncEnv queue = do
         liftIO $ whenJust mBlock $ \block -> do
           let blockNo = BlockNo $ fromMaybe 0 $ DB.blockBlockNo block
               slotNo = SlotNo $ fromMaybe 0 $ DB.blockSlotNo block
+              epochNo = EpochNo $ fromMaybe 0 $ DB.blockEpochNo block
           setDbBlockHeight metricsSetters blockNo
           setDbSlotHeight metricsSetters slotNo
+          setDbEpochSyncNumber metricsSetters (unEpochNo epochNo)
 
 -- | Run the list of 'DbEvent's. Block are applied in a single set (as a transaction)
 -- and other operations are applied one-by-one.
